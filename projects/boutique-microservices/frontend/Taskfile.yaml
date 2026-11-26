@@ -1,11 +1,31 @@
 version: "3"
 
 vars:
-  IMAGE_REPO: yogas4
+  IMAGE_REPO: yogas4/boutique-frontend
   IMAGE_TAG: foobarbaz
-  SERVICE_RELEASE_TAG: projects/boutique-microservices/frontend
+  SERVICE_RELEASE_TAG: projects/frontend
+
+includes:
+  utils:
+    taskfile: ./../../../utils/Taskfile.yaml
 
 tasks:
+  generate-version:
+    cmds:
+      - task utils:generate-version
+
+  generate-version-tag:
+    cmds:
+      - task utils:generate-version-tag
+
+  generate-extended-version:
+    cmds:
+      - task utils:generate-extended-version
+
+  generate-extended-version-tag:
+    cmds:
+      - task utils:generate-extended-version-tag
+
   install:
     desc: Install frontend dependencies
     cmds:

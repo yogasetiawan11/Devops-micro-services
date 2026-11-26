@@ -1,10 +1,16 @@
 version: "3"
 
 vars:
-  IMAGE_REPO: yogas4
+  IMAGE_REPO: yogas4/boutique
   IMAGE_TAG: foobarbaz
-  SERVICE_RELEASE_TAG: projects/boutique-microservices/backend/services/auth/
+  SERVICE_RELEASE_TAG: projects/boutique-microservices/backend/services/auth
 
+# I imported this utils file for generating appropriate version using git desribe 
+# to leverage latest release tag within the repo
+includes:
+  utils:
+    taskfile: ../../../../../utils/Taskfile.yaml
+    dir: ../../../../../utils/
 # includes:
 #   utils:
 #     taskfile: ../../../utils/Taskfile.yaml
@@ -15,7 +21,7 @@ tasks:
     desc: Build container image
     cmds:
       - docker build -t {{.IMAGE_REPO}}:{{.IMAGE_TAG}} .
-
+  
   build-container-image-multi-arch:
     desc: Build multi-arch container image
     cmds:
@@ -46,8 +52,6 @@ tasks:
     desc: Run auth tests 
     cmds:
       - npm test --if-present
-
-
 
   npm-install:
     desc: install dependencies  # use build command if you have not the artifact or build the dependency for the first time

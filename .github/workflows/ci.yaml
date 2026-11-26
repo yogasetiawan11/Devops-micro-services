@@ -176,12 +176,12 @@ jobs:
       - name: Install Backend
         working-directory: ${{ matrix.service }}
         run: |
-          task install-ci
 
           if [[ "${{ matrix.service }}" == 'projects/boutique-microservices/frontend' ]]; then
             task build
           else
-            echo "Skipping for Backend services" 
+            echo "Running CI process for backend"
+            task install-ci 
           fi
 
           task test

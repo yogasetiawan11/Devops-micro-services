@@ -84,3 +84,7 @@ tasks:
     desc: npm install # use build command if you have not the artifact or build the dependency for the first time
     cmds:
       - task: auth:npm-install
+      - task: order-service:npm-install
+      - task: gateway:npm-install
+      - task: orders:npm-install
+      - task: auth:npm-install
