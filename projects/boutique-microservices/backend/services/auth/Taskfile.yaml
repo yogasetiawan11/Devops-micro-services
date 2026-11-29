@@ -9,14 +9,25 @@ vars:
 # to leverage latest release tag within the repo
 includes:
   utils:
-    taskfile: ../../../../../utils/Taskfile.yaml
-    dir: ../../../../../utils/
-# includes:
-#   utils:
-#     taskfile: ../../../utils/Taskfile.yaml
-#     dir: ../../../utils
+    taskfile: ./../../../utils/Taskfile.yaml
 
 tasks:
+  generate-version:
+    cmds:
+      - task utils:generate-version
+
+  generate-version-tag:
+    cmds:
+      - task utils:generate-version-tag
+
+  generate-extended-version:
+    cmds:
+      - task utils:generate-extended-version
+
+  generate-extended-version-tag:
+    cmds:
+      - task utils:generate-extended-version-tag
+
   build-container-image:
     desc: Build container image
     cmds:

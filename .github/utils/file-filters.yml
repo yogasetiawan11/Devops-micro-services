@@ -5,7 +5,8 @@ projects/boutique-microservices/frontend:
   - "projects/boutique-microservices/frontend/**"
   - "./github/workflows/ci.yaml"
   - ".github/actions/setup-dependencies/action.yaml"
-
+  - "./github/workflows/main.yaml"
+  
 projects/boutique-microservices/backend/services/auth:
   - "projects/boutique-microservices/backend/services/auth/**"
 
