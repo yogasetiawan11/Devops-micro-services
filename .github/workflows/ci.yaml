@@ -4,7 +4,7 @@ on:
   push:
     branches: main
     paths:
-      - 'projects/boutique-microservices/*'
+      - './projects/boutique-microservices/*'
       - '.github/**'
     tags: 
       - "**@[0-9]*.[0-9]*.[0-9]*"
