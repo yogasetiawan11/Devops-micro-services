@@ -1,0 +1,31 @@
+version: '3'
+
+env:
+  GITHUB_TOKEN:
+    sh: gh auth token
+tasks:
+  trigger-workflow:
+    desc: "Run CI container.yaml"
+    cmds:
+      - |
+        act workflow_dispatch \
+          --container-architecture linux/amd64 \
+          -s GITHUB_TOKEN \
+          -e {{.PWD}}/event.json \
+          --directory ../../.. \
+          -W .github/workflows/container.yaml \
+          -P ubuntu=catthehacker/ubuntu:act-latest
+
+
+  trigger-main-CI:
+    desc: "Run GitHub Actions workflow locally using act"
+    cmds:
+      - |
+        act push \
+          --container-architecture linux/amd64 \
+          -s GITHUB_TOKEN \
+          -e {{.PWD}}/push-tag.json \
+          --directory ../../.. \
+          -W .github/workflows/main.yaml \
+          --no-skip-checkout \
+          -P ubuntu=catthehacker/ubuntu:act-latest

@@ -1,0 +1,17 @@
+{
+  "inputs": {
+      "service": [
+          "projects/boutique-microservices/frontend",
+          "projects/boutique-microservices/backend/services/auth",
+          "projects/boutique-microservices/backend/services/gateway",
+          "projects/boutique-microservices/backend/services/order-service",
+          "projects/boutique-microservices/backend/services/orders",
+          "projects/boutique-microservices/backend/services/product-service",
+          "projects/boutique-microservices/backend/services/user-service" 
+      ]
+  },
+  "repository":{
+      "default_branch": "main"
+  }
+
+}

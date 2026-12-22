@@ -1,0 +1,11 @@
+    steps:
+      - name: checkout the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v4
+
+      # this comes up from set up binary 
+      - name: setup taskfile 
+        uses: supplypike/setup-bin@73f5356f4d8a8588c525365fad26435ee1de4eaa #v5.0.2
+        with:
+          uri: 'https://github.com/go-task/task/releases/download/v3.54.0/task_linux_386.tar.gz'
+          name: 'task-file'
+          version: '3.54.0'

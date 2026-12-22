@@ -1,0 +1,23 @@
+
+#   =====================================================
+#   2. GITLEAKS REPO SCAN
+#   =====================================================
+
+  scan:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks with shell
+        run: |
+          # Define the version and download it
+          GITLEAKS_VERSION="8.24.3"
+          wget https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+          
+          # 2. Extract binary
+          tar -xzf gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+
+          3. Scan the entire path 
+   

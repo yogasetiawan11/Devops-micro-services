@@ -1,0 +1,16 @@
+filter:
+    runs-on: ubuntu
+    outputs:
+      services: ${{ steps.filter.outputs }}
+    steps:
+      - name: checkout the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v4
+      - name: filter
+        id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          token: ${{ secrets.GA_TOKEN }}
+          filters: |
+            src:
+              - '.github/utils/file-filter'   
+# path di atas berisikan tentang path service/project yang akan di sinkron dengan path filter

@@ -1,0 +1,111 @@
+name: build images
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+
+  filter:
+    name: detect-changes
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v4
+
+      - name: Check for backend file changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3  
+        id: filter
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          filters: .github/utils/file-filters.yml
+
+
+  Build-dependencies:
+    name: build-services 
+    runs-on: ubuntu-latest
+    needs: filter
+    permissions:
+      contents: read          # Required to checkout and read repo files
+    strategy:
+      fail-fast: true
+      matrix:
+        service: ${{ fromJson(needs.filter.outputs.services ) }} # calling the services from " .github/utils/file-filters.yml"
+    steps:
+      - name: checkout the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v4
+
+      - name: Setup auth
+        if: ${{ startsWith(matrix.service, 'projects/boutique-microservices/backend/services/auth') }}
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: ${{ matrix.service }}/package-lock.json
+      
+      - name: setup taskfile 
+        uses: supplypike/setup-bin@73f5356f4d8a8588c525365fad26435ee1de4eaa #v5.0.2
+        with:
+          uri: 'https://github.com/go-task/task/releases/download/v3.54.0/task_linux_386.tar.gz'
+          name: 'task-file'
+          version: '3.54.0'
+
+      - name: Install Backend
+        working-directory: ${{ matrix.service }}
+        run: |
+          task install-ci
+
+          if [[ "${{ matrix.service }}" == 'projects/boutique-microservices/frontend' ]]; then
+            task build
+          else
+            echo "Skipping for Backend services" 
+          fi
+
+          task test
+
+          
+
+
+
+  # build-container:
+  #   needs: Build-dependencies
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: checkout the code
+  #       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v4
+  #       with:
+  #         fetch-depth: 0
+  #         # this will full history on the repo is checked out
+
+  #     - name: Login to Docker Hub
+  #       if: ${{ !env.ACT }}
+  #       uses: docker/login-action@v4
+  #       with:
+  #         username: ${{ vars.DOCKERHUB_USERNAME }}
+  #         password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  #     - name: Set up QEMU
+  #       uses: docker/setup-qemu-action@v4
+        
+  #     - name: Setup buildx
+  #       uses: docker/setup-buildx-action@v4
+
+  #     - name: Compute image tag # spesify tag for different environment
+  #       id: image-tag
+  #       run: |
+  #          version=foo 
+  #          image_tag=foo-barz
+  #          echo "version ${version}" >> GITHUB_OUTPUT
+  #          echo "image_tag ${image_tag}" >> GITHUB_OUTPUT
+           
+  #     - name: Build and push
+  #       uses: docker/build-push-action@v7
+  #       with:
+  #         context: ${{ matrix.service }}
+  #         push: ${{ !env.ACT }}
+  #         tag: ${{ steps.image-tag.outputs.image_tag }}
+  #         platform: linux/amd64
+  #         cache-from: type=gha
+  #         cache-to: type=gha,mode=max

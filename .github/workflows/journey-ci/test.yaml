@@ -1,0 +1,13 @@
+name: github practice
+on: 
+  push: 
+    branch:
+     - main
+     - feat
+
+  pull_request:
+    branch:
+     - main
+
+  cron:
+    - 

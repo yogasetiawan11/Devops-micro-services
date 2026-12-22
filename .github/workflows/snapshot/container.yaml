@@ -1,0 +1,98 @@
+name: build images
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'projects/boutique-microservices/*'
+      - '.github/**'
+    tags: 
+      - "**@[0-9]*.[0-9]*.[0-9]*"
+jobs:
+
+  Build:
+    name: build-services 
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read          # Required to checkout and read repo files
+    strategy:
+      fail-fast: true
+      matrix:
+        service: ["projects/boutique-microservices/frontend"]
+          
+        # service: ["projects/boutique-microservices/frontend"]
+
+    steps:
+      - name: checkout the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v4
+        with:
+          fetch-depth: 0
+
+      - name: setup taskfile 
+        uses: supplypike/setup-bin@73f5356f4d8a8588c525365fad26435ee1de4eaa #v5.0.2
+        with:
+          uri: 'https://github.com/go-task/task/releases/download/v3.54.0/task_linux_amd64.tar.gz'
+          name: 'task-file'
+          version: '3.54.0'
+      # - name: Install Task
+      #   uses: ./.github/actions/setup-dependencies
+        # with:
+        #   task_version: 
+          
+      - name: Login to Docker Hub
+        if: ${{ !env.ACT }}
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.REGISTRY_NAME }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+        
+      - name: Setup buildx
+        uses: docker/setup-buildx-action@v4
+
+# spesify tag for different environment          
+      - name: Give the image a tag 
+        working-directory: ${{ matrix.service }}
+        id: image-tag
+        env:
+          ENVIRONMENT: staging
+          SERVICE: ${{ matrix.service }}
+
+# Create a custom version and image_tag by referecing utils path in root path
+        run: | 
+          if [[ "$ENVIRONMENT" == "production" ]]; then
+            version=$(task utils:generate-version -- "$SERVICE")
+            image_tag=$(task utils:generate-version-tag -- "$SERVICE")
+          else
+            version=$(task utils:generate-extended-version -- "$SERVICE")
+            image_tag=$(task utils:generate-extended-version-tag -- "$SERVICE")
+          fi
+            echo "version ${version}" >> GITHUB_OUTPUT
+            echo "image_tag ${image_tag}" >> GITHUB_OUTPUT
+                        
+            echo "version ${version}"
+            echo "image_tag ${image_tag}"
+            echo "variable of svc: ${SERVICE}"
+
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.service }}
+          push: ${{ !env.ACT }}
+          tag: ${{ steps.image-tag.outputs.image_tag }}
+          platform: linux/amd64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+
+          #  version=$(task utils:generate-version -- $"SERVICE") 
+          #  image_tag=$(task utils:generate-version -- $"SERVICE")  
+          #  echo "version ${version}" >> GITHUB_OUTPUT
+          #  echo "image_tag ${image_tag}" >> GITHUB_OUTPUT
+
+          

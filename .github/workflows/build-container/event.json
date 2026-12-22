@@ -1,0 +1,9 @@
+{
+    "inputs": {
+        "service": "projects/boutique-microservices/frontend"
+    },
+    "repository":{
+        "default_branch": "main"
+    }
+
+}

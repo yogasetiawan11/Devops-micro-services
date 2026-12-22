@@ -1,0 +1,7 @@
+{
+  "ref": "projects/boutique-microservices/frontend",
+  "ref_tag": "tag",
+  "repository": {
+    "default_branch": "main"
+  } 
+}
